@@ -1,0 +1,363 @@
+services:
+  # Zookeeper pour Kafka
+  zookeeper:
+    image: confluentinc/cp-zookeeper:6.2.0
+    container_name: ecommerce-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # Kafka pour la communication entre services
+  kafka:
+    image: confluentinc/cp-kafka:6.2.0
+    container_name: ecommerce-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_DOCKER://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_DOCKER:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://:9092,PLAINTEXT_DOCKER://:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_DOCKER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # === Limites augmentées ===
+      KAFKA_MESSAGE_MAX_BYTES: 10485760         # broker-level message.max.bytes (10 MiB)
+      KAFKA_REPLICA_FETCH_MAX_BYTES: 10485760   # replica.fetch.max.bytes (10 MiB)
+      KAFKA_SOCKET_REQUEST_MAX_BYTES: 104857600 # socket.request.max.bytes (100 MiB) - protège contre très grandes requêtes
+      # auto-create pour éviter erreurs si un topic n'existe pas
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_COMPRESSION_TYPE: gzip
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server kafka:29092 --list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # MongoDB pour tous les services
+  mongodb:
+    image: mongo:latest
+    container_name: ecommerce-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # Interface Web pour MongoDB
+  mongo-express:
+    image: mongo-express:latest
+    container_name: ecommerce-mongo-express
+    depends_on:
+      - mongodb
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: password
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin123
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # ======================
+  # Eureka
+  # ======================
+  eureka-server:
+    build: ./eureka-server
+    container_name: ecommerce-eureka
+    ports:
+      - "8761:8761"
+    environment:
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # ======================
+  # API Gateway
+  # ======================
+  api-gateway:
+    build: ./api-gateway
+    container_name: ecommerce-api-gateway
+    ports:
+      - "8443:8443"
+    environment:
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - GATEWAY_SECRET=myBuy01GatewaySecret123
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    depends_on:
+      - eureka-server
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # ======================
+  # User Service
+  # ======================
+  user-service:
+    build: ./user-service
+    container_name: ecommerce-user-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_DATA_MONGODB_HOST=mongodb
+      - SPRING_DATA_MONGODB_PORT=27017
+      - SPRING_DATA_MONGODB_DATABASE=ecommerce_users
+      - SPRING_DATA_MONGODB_USERNAME=admin
+      - SPRING_DATA_MONGODB_PASSWORD=password
+      - SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE=admin
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - APP_MEDIA_SERVICE_BASE_URL=http://media-service:8083
+      - APP_MEDIA_SERVICE_PUBLIC_URL=https://localhost:8443/api
+      - GATEWAY_SECRET=myBuy01GatewaySecret123
+      - JAVA_OPTS=-Xms256m -Xmx512m
+      # 🔥 IMPORTANT: Volume partagé pour le stockage temporaire
+      - TEMP_STORAGE_PATH=/shared/temp-uploads
+    volumes:
+      - shared-temp-storage:/shared/temp-uploads
+    depends_on:
+      - eureka-server
+      - mongodb
+      - kafka
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # ======================
+  # Media Service
+  # ======================
+  media-service:
+    build: ./media-service
+    container_name: ecommerce-media-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_DATA_MONGODB_HOST=mongodb
+      - SPRING_DATA_MONGODB_PORT=27017
+      - SPRING_DATA_MONGODB_DATABASE=ecommerce_media
+      - SPRING_DATA_MONGODB_USERNAME=admin
+      - SPRING_DATA_MONGODB_PASSWORD=password
+      - SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE=admin
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - GATEWAY_SECRET=myBuy01GatewaySecret123
+      - JAVA_OPTS=-Xms256m -Xmx512m
+      # 🔥 MÊME volume partagé pour lire les fichiers temporaires
+      - TEMP_STORAGE_PATH=/shared/temp-uploads
+    volumes:
+      - media_uploads:/app/uploads
+      # 🎯 Volume partagé pour accéder aux fichiers temporaires
+      - shared-temp-storage:/shared/temp-uploads
+    depends_on:
+      - eureka-server
+      - mongodb
+      - kafka
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # ======================
+  # Product Service
+  # ======================
+  product-service:
+    build: ./product-service
+    container_name: ecommerce-product-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_DATA_MONGODB_HOST=mongodb
+      - SPRING_DATA_MONGODB_PORT=27017
+      - SPRING_DATA_MONGODB_DATABASE=ecommerce_products
+      - SPRING_DATA_MONGODB_USERNAME=admin
+      - SPRING_DATA_MONGODB_PASSWORD=password
+      - SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE=admin
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - APP_MEDIA_SERVICE_BASE_URL=http://media-service:8083
+      - APP_MEDIA_SERVICE_PUBLIC_URL=https://localhost:8443/api
+      - APP_USER_SERVICE_BASE_URL=http://user-service:8084
+      - GATEWAY_SECRET=myBuy01GatewaySecret123
+      - JAVA_OPTS=-Xms256m -Xmx512m
+      # 🔥 IMPORTANT: Volume partagé pour le stockage temporaire
+      - TEMP_STORAGE_PATH=/shared/temp-uploads
+    volumes:
+      - shared-temp-storage:/shared/temp-uploads
+    depends_on:
+      - eureka-server
+      - mongodb
+      - kafka
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+
+  # ======================
+  # Frontend Service
+  # ======================
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ecommerce-angular-frontend
+    ports: 
+      - "4200:4200"
+    volumes:
+      - ./frontend:/frontend
+      - /frontend/node_modules
+    working_dir: /frontend
+    environment:
+      - CHOKIDAR_USEPOLLING=true  # pour que le live reload fonctionne sous Docker
+    networks:
+      - ecommerce-net
+    restart: unless-stopped
+  
+# ======================
+# Volumes nommés pour la persistance
+# ======================
+volumes:
+  mongodb_data:
+    driver: local
+  mongodb_config:
+    driver: local
+  media_uploads:
+    driver: local
+  # 🔥 VOLUME PARTAGÉ pour le stockage temporaire
+  # Accessible par User Service, Media Service et Product Service
+  shared-temp-storage:
+    driver: local
+
+# ======================
+# Réseau global personnalisé
+# ======================
+networks:
+  ecommerce-net:
+    driver: bridge
+# services:
+#   # Zookeeper pour Kafka
+#   zookeeper:
+#     image: confluentinc/cp-zookeeper:6.2.0
+#     container_name: ecommerce-zookeeper
+#     environment:
+#       ZOOKEEPER_CLIENT_PORT: 2181
+#       ZOOKEEPER_TICK_TIME: 2000
+#     ports:
+#       - "2181:2181"
+#     restart: unless-stopped
+
+#   # Kafka pour la communication entre services
+#   kafka:
+#     image: confluentinc/cp-kafka:6.2.0
+#     container_name: ecommerce-kafka
+#     depends_on:
+#       - zookeeper
+#     ports:
+#       - "9092:9092"
+#     environment:
+#       KAFKA_BROKER_ID: 1
+#       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+#       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+#       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+#       KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+#       # Forcer le mode Zookeeper
+#       KAFKA_LISTENERS: PLAINTEXT://:9092
+#       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+#       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+#     healthcheck:
+#       test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list"]
+#       interval: 30s
+#       timeout: 10s
+#       retries: 5
+#       start_period: 60s
+#     restart: unless-stopped
+
+#   # Interface Web pour Kafka
+# #  kafka-ui:
+# #    image: provectuslabs/kafka-ui:latest
+# #    container_name: ecommerce-kafka-ui
+# #    depends_on:
+# #      kafka:
+# #        condition: service_healthy
+# #    ports:
+# #      - "9090:8080"
+# #    environment:
+# #      # Configuration du cluster Kafka - CORRIGÉE
+# #      KAFKA_CLUSTERS_0_NAME: ecommerce-cluster
+# #      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+# #      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+# #
+# #      # Configuration d'affichage
+# #      KAFKA_CLUSTERS_0_READONLY: false
+# #
+# #      # Authentification
+# #      AUTH_TYPE: "DISABLED"
+# #
+# #      # Configuration JVM pour performance
+# #      JAVA_OPTS: "-Xms256m -Xmx512m"
+# #
+# #      # Configuration de timeout
+# #      KAFKA_CLUSTERS_0_PROPERTIES_CONNECTIONS_MAX_IDLE_MS: 10000
+# #      KAFKA_CLUSTERS_0_PROPERTIES_REQUEST_TIMEOUT_MS: 20000
+# #      KAFKA_CLUSTERS_0_PROPERTIES_RETRY_BACKOFF_MS: 500
+# #
+# #      # Logs pour debug
+# #      LOGGING_LEVEL_ROOT: INFO
+# #      LOGGING_LEVEL_COM_PROVECTUS: DEBUG
+# #    restart: unless-stopped
+# #    healthcheck:
+# #      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1"]
+# #      interval: 30s
+# #      timeout: 10s
+# #      retries: 5
+# #      start_period: 60s
+
+#   # MongoDB pour tous les services
+#   mongodb:
+#     image: mongo:latest
+#     container_name: ecommerce-mongodb
+#     ports:
+#       - "27017:27017"
+#     volumes:
+#       - ./data/mongodb:/data/db
+#       - ./data/mongodb-config:/data/configdb
+#     environment:
+#       MONGO_INITDB_ROOT_USERNAME: admin
+#       MONGO_INITDB_ROOT_PASSWORD: password
+#     restart: unless-stopped
+
+#   # Interface Web pour MongoDB
+#   mongo-express:
+#     image: mongo-express:latest
+#     container_name: ecommerce-mongo-express
+#     depends_on:
+#       - mongodb
+#     ports:
+#       - "8081:8081"
+#     environment:
+#       ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+#       ME_CONFIG_MONGODB_ADMINPASSWORD: password
+#       ME_CONFIG_MONGODB_SERVER: mongodb
+#       ME_CONFIG_MONGODB_PORT: 27017
+#       ME_CONFIG_BASICAUTH_USERNAME: admin
+#       ME_CONFIG_BASICAUTH_PASSWORD: admin123
+#     restart: unless-stopped

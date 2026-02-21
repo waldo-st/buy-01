@@ -1,0 +1,70 @@
+HELP.md
+data/
+# Node modules
+/node_modules/
+node_modules/
+node_modules
+
+# Angular build output
+/dist/
+/out-tsc/
+/.tmp/
+/.angular/cache/
+.bazel-out/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDEs and editors
+.idea/
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-workspace
+*.sublime-project
+*.code-workspace
+.history/
+*.log
+
+# TypeScript
+*.tsbuildinfo
+
+# Coverage reports
+/coverage/
+
+# Compiled files
+*.class
+*.pyc
+*.exe
+*.dll
+*.so
+*.swp
+*.bak
+
+# Misc
+/connect.lock
+/libpeerconnection.log
+testem.log
+/typings/
+/.sass-cache/
+*.tgz
+
+# Environment files (if you use them)
+.env
+.env.*.local
+
+# Firebase or similar
+.firebase/
+*.firebase
+
+# Optional: ignore asset subfolders if dynamic or bulky
+/src/assets/images/

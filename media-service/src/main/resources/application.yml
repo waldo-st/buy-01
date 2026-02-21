@@ -1,0 +1,88 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: media-service
+  data:
+    mongodb:
+      host: ${SPRING_DATA_MONGODB_HOST:localhost}
+      port: ${SPRING_DATA_MONGODB_PORT:27017}
+      database: ${SPRING_DATA_MONGODB_DATABASE:ecommerce_media}
+      username: ${SPRING_DATA_MONGODB_USERNAME:admin}
+      password: ${SPRING_DATA_MONGODB_PASSWORD:password}
+      authentication-database: ${SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE:admin}
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        # Configuration pour retry et gestion d'erreurs
+        retries: 3
+        acks: all
+        max.request.size: 5242880   # 5 MiB
+        compression.type: gzip
+        buffer.memory: 33554432     # 32MB
+    consumer:
+      group-id: media-service-group
+      # Utiliser ErrorHandlingDeserializer pour une meilleure robustesse
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      # Configuration pour retry automatique
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      properties:
+        # Déléguer vers les vrais deserializers
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: "*"
+        max.partition.fetch.bytes: 5242880  # 5MB
+        fetch.max.bytes: 10485760
+        # Gestion d'erreurs
+        spring.kafka.consumer.value-deserializer-exception-handler: org.springframework.kafka.listener.ConsumerRecordRecoverer
+  servlet:
+    multipart:
+      max-file-size: 2MB      # Taille max par fichier
+      max-request-size: 2MB   # Taille max de la requête
+
+app:
+  storage:
+    avatars:
+      path: "uploads/avatars/" # Chemin de stockage des avatars utilisateurs
+      public-url: "https://localhost:8443/api/media/avatars/"
+    products:
+      path: "uploads/produits/"
+      base-url: "https://localhost:8443/api/media/produits/"
+  temp-storage:
+    base-path: ${TEMP_STORAGE_PATH:/shared/temp-uploads}
+
+# Configuration Gateway Security - Protection contre l'accès direct
+gateway:
+  security:
+    secret: ${GATEWAY_SECRET:myBuy01GatewaySecret123}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+# Configuration Swagger/OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operationsSorter: method
+    tagsSorter: alpha
+    displayRequestDuration: true
+    showExtensions: true
+    showCommonExtensions: true
+
+logging:
+  level:
+    com.ecommerce.mediaservice: DEBUG

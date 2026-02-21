@@ -1,0 +1,72 @@
+<app-header></app-header>
+<section class="home-container">
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Bienvenue sur Buy_App</h1>
+      <p>La marketplace ultime pour acheter et vendre en toute simplicité</p>
+      <div class="cta-buttons">
+        <a [routerLink]="['/products']" routerLinkActive="router-link-active" class="btn primary">Explorer la
+          boutique</a>
+        <a *ngIf="!isConnected()" [routerLink]="['/register']" class="btn secondary">Devenir vendeur</a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="https://via.placeholder.com/800x500" alt="Hero illustration">
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <h2>Pourquoi choisir BuyApp ?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">🚀</div>
+        <h3>Livraison rapide</h3>
+        <p>Expédition sous 24h pour tous les produits en stock.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔒</div>
+        <h3>Paiement sécurisé</h3>
+        <p>Transactions cryptées avec protocole bancaire de niveau 1.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🌟</div>
+        <h3>Évaluations vérifiées</h3>
+        <p>Avis réels laissés par des acheteurs authentiques.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Products -->
+  <section class="trending">
+    <h2>Tendances du moment</h2>
+    <div class="products-grid">
+      <div class="product-card">
+        <img src="https://via.placeholder.com/300x200" alt="Produit tendance">
+        <h3>Montre connectée</h3>
+        <p class="price">199€</p>
+      </div>
+      <div class="product-card">
+        <img src="https://via.placeholder.com/300x200" alt="Produit tendance">
+        <h3>Casque audio</h3>
+        <p class="price">149€</p>
+      </div>
+      <div class="product-card">
+        <img src="https://via.placeholder.com/300x200" alt="Produit tendance">
+        <h3>Sac à dos</h3>
+        <p class="price">79€</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <h2>Ils nous font confiance</h2>
+    <div class="testimonial-card">
+      <p class="quote">"La meilleure expérience d'achat en ligne que j'ai vécue !"</p>
+      <p class="author">– Marie D., Paris</p>
+    </div>
+  </section>
+</section>

@@ -1,0 +1,75 @@
+<div class="media-manager">
+  <div class="header">
+    <h1>Gestion des médias</h1>
+    <div class="actions">
+      <button class="upload-btn" (click)="openUploadDialog()">
+        <i class="fas fa-upload"></i> Téléverser
+      </button>
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Rechercher un fichier...">
+      </div>
+    </div>
+  </div>
+
+  <div class="upload-dropzone" 
+       (drop)="onFileDrop($event)"
+       (dragover)="onDragOver($event)"
+       [class.active]="isDragging">
+    <i class="fas fa-cloud-upload-alt"></i>
+    <p>Glissez-déposez vos fichiers ici</p>
+    <span>ou</span>
+    <button class="browse-btn">Parcourir vos fichiers</button>
+  </div>
+
+  <div class="media-toolbar">
+    <div class="left-actions">
+      <button class="toolbar-btn" [class.active]="viewMode === 'grid'">
+        <i class="fas fa-th-large"></i>
+      </button>
+      <button class="toolbar-btn" [class.active]="viewMode === 'list'">
+        <i class="fas fa-list"></i>
+      </button>
+    </div>
+    <div class="right-actions">
+      <span class="selected-count">{{ selectedItems.length }} sélectionné(s)</span>
+      <button class="delete-btn" [disabled]="selectedItems.length === 0">
+        <i class="fas fa-trash"></i> Supprimer
+      </button>
+    </div>
+  </div>
+
+  <div class="media-container" [class.list-view]="viewMode === 'list'">
+    <div class="media-item" 
+         *ngFor="let item of mediaItems"
+         [class.selected]="isSelected(item.id)"
+         (click)="toggleSelect(item.id)">
+      <div class="thumbnail">
+        <img *ngIf="item.type === 'image'" [src]="item.url" [alt]="item.name">
+        <div *ngIf="item.type === 'document'" class="file-icon">
+          <i class="fas fa-file-alt"></i>
+        </div>
+        <div class="overlay">
+          <button class="preview-btn">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+      </div>
+      <div class="details">
+        <p class="filename">{{ item.name | truncate:20 }}</p>
+        <p class="file-size">{{ item.size | filesize }}</p>
+        <p class="upload-date">{{ item.date | date:'dd/MM/yyyy' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pagination">
+    <button class="page-btn" [disabled]="currentPage === 1">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <span class="page-info">Page {{ currentPage }} sur {{ totalPages }}</span>
+    <button class="page-btn" [disabled]="currentPage === totalPages">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
+</div>

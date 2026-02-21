@@ -1,0 +1,307 @@
+// Variables
+$primary-color: #4361ee;
+$secondary-color: #3f37c9;
+$success-color: #06d6a0;
+$warning-color: #ffd60a;
+$danger-color: #ef476f;
+$info-color: #4cc9f0;
+$bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+$bg-gradient-end: #e9ecef;
+$card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+$card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.15);
+
+.dashboard-container {
+  min-height: 100%;
+  background: rgba($bg-gradient-end, 0.0);
+  padding: 2rem;
+  animation: fadeIn 0.6s ease-out;
+  overflow: hidden;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  app-loading {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+  }
+
+  .dashboard-wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  // En-tête avec actions
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    animation: slideDown 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header-content {
+      h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        font-weight: 700;
+        background: linear-gradient(135deg, $secondary-color 0%, $primary-color 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.95rem;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+
+      .btn {
+        padding: 0.875rem 1.75rem;
+        border: none;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+        &:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+
+        &.btn-primary {
+          background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+          color: white;
+
+          &:hover {
+            box-shadow: 0 6px 20px rgba($primary-color, 0.4);
+          }
+        }
+
+        &.btn-outline {
+          background: white;
+          color: $primary-color;
+          border: 2px solid $primary-color;
+
+          &:hover {
+            background: $primary-color;
+            color: white;
+          }
+        }
+
+        .icon {
+          font-size: 1.2rem;
+        }
+      }
+    }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+
+      .header-actions {
+        width: 100%;
+
+        .btn {
+          flex: 1;
+          justify-content: center;
+        }
+      }
+    }
+  }
+
+  // Grille de statistiques
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: $card-shadow;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      animation: scaleIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+
+      @for $i from 1 through 4 {
+        &:nth-child(#{$i}) {
+          animation-delay: #{$i * 0.1}s;
+        }
+      }
+
+      @keyframes scaleIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      // Effet de fond animé
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, transparent 0%, rgba(0, 0, 0, 0.02) 100%);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      &:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: $card-shadow-hover;
+
+        &::before {
+          opacity: 1;
+        }
+
+        .stat-icon {
+          transform: scale(1.1) rotate(5deg);
+        }
+      }
+
+      &:active {
+        transform: translateY(-4px) scale(1);
+      }
+
+      span {
+        position: absolute;
+        right: 0%;
+        bottom: 0%;
+        padding: 1rem;
+        color: $primary-color;
+      }
+
+      .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+
+        h3 {
+          margin: 0;
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: #64748b;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+          width: 50px;
+          height: 50px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.5rem;
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+      }
+
+      .stat-body {
+        .value {
+          font-size: 2.5rem;
+          font-weight: 700;
+          margin: 0.5rem 0;
+          background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+      }
+    }
+  }
+
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+
+    .stats-grid {
+      gap: 1rem;
+    }
+
+    .modal-overlay .modal-content {
+      padding: 1.5rem;
+    }
+  }
+}
+
+// Mode sombre
+@media (prefers-color-scheme: light) {
+  .dashboard-container {
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+
+    .dashboard-header .header-content {
+      h1 {
+        background: linear-gradient(135deg, #90cdf4 0%, #63b3ed 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .subtitle {
+        color: #a0aec0;
+      }
+    }
+
+    .stat-card {
+      background: #2d3748;
+      color: #f7fafc;
+
+      h2,
+      h3 {
+        color: #e2e8f0;
+      }
+    }
+  }
+}

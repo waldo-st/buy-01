@@ -1,0 +1,52 @@
+<app-header></app-header>
+<section class="product-list-container">
+  <app-loading class="app-loading" [loadScript]="load" *ngIf="isLoading"></app-loading>
+
+  <div class="content-wrapper" *ngIf="!isLoading">
+
+
+    <div class="header">
+      <h1>Nos produits</h1>
+      <div class="search-wrapper">
+        <input type="text" placeholder="Rechercher un produit..." [(ngModel)]="searchTerm" (input)="onSearch()"
+          aria-label="Rechercher un produit">
+      </div>
+    </div>
+
+    <!-- Nombre de résultats -->
+    <div class="results-count" *ngIf="searchTerm">
+      <strong>{{ resultsCount }}</strong>
+      {{ resultsCount === 1 ? 'produit trouvé' : 'produits trouvés' }}
+    </div>
+
+    <!-- État vide -->
+    <div class="empty-state" *ngIf="displayedProducts.length === 0">
+      <div class="empty-icon">🔍</div>
+      <h3>Aucun produit trouvé</h3>
+      <p>Essayez de modifier votre recherche</p>
+    </div>
+
+    <div class="products-grid" *ngIf="displayedProducts.length > 0">
+      <app-product *ngFor="let product of displayedProducts; let i = index" [product]="product"
+        [animationDelay]="getAnimationDelay(i)" (viewDetails)="onViewDetails(product)">
+      </app-product>
+    </div>
+
+    <app-loading [loadScript]="load" *ngIf="isLoadingMore"></app-loading>
+    <!-- Message fin de liste -->
+    <div class="results-count" *ngIf="!isLoading && !isLoadingMore && displayedProducts.length > 0 && !hasMoreProducts"
+      style="margin-top: 2rem; opacity: 0.6;">
+      Vous avez vu tous les produits disponibles
+    </div>
+
+  </div>
+
+  <!-- Bouton retour en haut -->
+  <button class="scroll-to-top" [class.visible]="showScrollTop" (click)="scrollToTop()" aria-label="Retour en haut">
+    ↑
+  </button>
+
+  <!-- Overlay de fade en bas -->
+  <div class="fade-overlay" [class.visible]="hasMoreProducts"></div>
+
+</section>

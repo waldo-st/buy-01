@@ -1,0 +1,6 @@
+<div class="alert-container">
+    <div *ngFor="let alert of alerts" class="alert" [ngClass]="alert.type">
+        <span>{{ alert.message }}</span>
+        <button class="close-btn" (click)="close(alert.id)">×</button>
+    </div>
+</div>

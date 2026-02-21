@@ -1,0 +1,345 @@
+// Variables
+$primary-color: #4361ee;
+$bg-gradient-start: #f8f9fa;
+$bg-gradient-end: #e9ecef;
+$max-width: 1400px;
+$spacing-base: 1rem;
+$transition-speed: 0.3s;
+
+.product-list-container {
+  min-height: 100vh;
+  background: rgba($bg-gradient-end, 0.0);
+  position: relative;
+
+  // Scroll fluide personnalisé
+  scroll-behavior: smooth;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba($primary-color, 0.3);
+    border-radius: 4px;
+    transition: background $transition-speed;
+
+    &:hover {
+      background: rgba($primary-color, 0.5);
+    }
+  }
+
+  .content-wrapper {
+    max-width: $max-width;
+    margin: 0 auto;
+    padding: 2rem;
+
+    @media (max-width: 768px) {
+      padding: 1rem;
+    }
+  }
+
+  .app-loading {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+  }
+
+  // Header avec effets
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+    gap: 2rem;
+    flex-wrap: wrap;
+    animation: slideDown 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, $primary-color 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(90deg, $primary-color, transparent);
+        border-radius: 2px;
+      }
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 400px;
+      min-width: 250px;
+
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.875rem 3rem 0.875rem 1.25rem;
+        border: 2px solid transparent;
+        border-radius: 50px;
+        background: white;
+        font-size: 0.95rem;
+        transition: all $transition-speed cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+        &:focus {
+          outline: none;
+          border-color: $primary-color;
+          box-shadow: 0 4px 16px rgba($primary-color, 0.2);
+          transform: translateY(-5px);
+        }
+
+        &::placeholder {
+          color: #a0aec0;
+        }
+      }
+
+      // Icône de recherche
+      &::before {
+        content: '🔍';
+        position: absolute;
+        right: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.1rem;
+        pointer-events: none;
+        opacity: 0.5;
+      }
+    }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+
+      .search-wrapper {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+  }
+
+  // Message vide
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    animation: fadeIn 0.5s ease-out;
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    h3 {
+      color: #4a5568;
+      margin: 0 0 0.5rem 0;
+      font-size: 1.5rem;
+    }
+
+    p {
+      color: #718096;
+      margin: 0;
+    }
+  }
+
+  // Grille de produits optimisée
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 2rem;
+    position: relative;
+
+    // Animation d'apparition en cascade
+    app-product {
+      animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px) scale(0.95);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      // Délai calculé via [style.animation-delay]
+      @for $i from 1 through 20 {
+        &:nth-child(#{$i}) {
+          animation-delay: #{$i * 0.05}s;
+        }
+      }
+    }
+
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 100%), 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  // Bouton "Retour en haut" flottant
+  .scroll-to-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 50px;
+    height: 50px;
+    background: $primary-color;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba($primary-color, 0.3);
+    transition: all $transition-speed cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+
+    &.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 24px rgba($primary-color, 0.4);
+      background: darken($primary-color, 5%);
+    }
+
+    &:active {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+      bottom: 1rem;
+      right: 1rem;
+      width: 45px;
+      height: 45px;
+    }
+  }
+
+  // Animation de pulsation pour le nombre de résultats
+  .results-count {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #718096;
+    font-size: 0.95rem;
+    animation: fadeIn 0.4s ease-out;
+
+    strong {
+      color: $primary-color;
+      font-weight: 600;
+    }
+  }
+
+  // Effet de scroll progressif
+  .fade-overlay {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.8), transparent);
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity $transition-speed;
+
+    &.visible {
+      opacity: 1;
+    }
+  }
+}
+
+// Mode sombre
+@media (prefers-color-scheme: light) {
+  .product-list-container {
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+
+    .header {
+      h1 {
+        background: linear-gradient(135deg, #90cdf4 0%, #63b3ed 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .search-wrapper input {
+        background: #2d3748;
+        color: #f7fafc;
+        border-color: #4a5568;
+
+        &::placeholder {
+          color: #718096;
+        }
+      }
+    }
+
+    .empty-state {
+      h3 {
+        color: #e2e8f0;
+      }
+
+      p {
+        color: #a0aec0;
+      }
+    }
+
+    .results-count {
+      color: #a0aec0;
+    }
+  }
+}

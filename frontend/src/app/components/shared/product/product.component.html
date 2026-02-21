@@ -1,0 +1,20 @@
+<div class="product-card" [style.animation-delay]="animationDelay + 's'" (click)="viewDetails.emit()">
+
+  <div class="product-image">
+    <div class="image-skeleton" *ngIf="!isImageLoaded"></div>
+    <img [src]="product.primaryImageUrl" [alt]="product.name" (load)="onImageLoad()" [class.loaded]="isImageLoaded">
+    <div class="product-badge" *ngIf="product.quantity !== undefined">
+      <span [class]="getStockClass()">{{ getStockStatus() }}</span>
+    </div>
+  </div>
+
+  <div class="product-info">
+    <h3 class="product-name">{{ product.name }}</h3>
+    <div class="product-footer">
+      <div class="price-container">
+        <span class="price">{{ product.price | currency:'Fcfa'}}</span>
+        <span class="price-label">TTC</span>
+      </div>
+    </div>
+  </div>
+</div>

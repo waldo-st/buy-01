@@ -1,0 +1,72 @@
+<div class="register-container">
+  <h2>Créer un compte</h2>
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="name">Nom complet</label>
+      <input type="text" id="name" placeholder="Mouhamed Diouf" formControlName="name">
+      <div *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched">
+        Le nom est requis.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="diouf@exemple.com" formControlName="email">
+      <div *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+        L'email n'est pas valide
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" placeholder="*********" formControlName="password">
+      <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+        Le mot de passe est requis.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="role">Je suis :</label>
+      <select id="role" formControlName="role">
+        <option value="CLIENT">Client</option>
+        <option value="SELLER">Vendeur</option>
+      </select>
+      <div *ngIf="registerForm.get('role')?.invalid && registerForm.get('role')?.touched">
+        Le rôle est requis.
+      </div>
+    </div>
+
+    <div class="form-group" *ngIf="registerForm.get('role')?.value === 'SELLER'">
+      <button type="button" class="change-avatar-btn" (click)="triggerFileInput()">
+        <fa-icon [icon]="faCamera"></fa-icon>Choisir une image
+      </button>
+      <input id="avatar" #avatarRegister type="file"
+        accept="image/jpeg,image/png,image/gif,image/webp" (change)="onAvatarChange($event)" style="display: none;">
+      <!-- Afficher le nom du fichier sélectionné -->
+      <div *ngIf="selectedAvatarFile" class="avatar-file-info">
+        <span class="file-name">{{ selectedAvatarFile.name }}</span>
+        <span class="file-size">({{ (selectedAvatarFile.size / 1024).toFixed(0) }} KB)</span>
+        <button type="button" class="remove-file-btn" (click)="removeAvatarPreview()">
+          <fa-icon [icon]="faTimes"></fa-icon>
+        </button>
+      </div>
+
+      <!-- Message d'erreur -->
+      <div *ngIf="avatarError" class="error-message avatar-error">
+        {{ avatarError }}
+      </div>
+
+      <small class="avatar-hint">Max 2MB - JPEG, PNG, GIF, WEBP</small>
+    </div>
+
+    <div *ngIf="errorMessage" class="error">
+      {{ errorMessage }}
+    </div>
+
+    <button type="submit">S'inscrire</button>
+  </form>
+
+  <div class="login-link">
+    Déjà inscrit ? <a [routerLink]="['/login']" routerLinkActive="router-link-active">Connectez-vous</a>
+  </div>
+</div>

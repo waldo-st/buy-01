@@ -1,0 +1,145 @@
+/* Couleurs */
+$primary-color: #4361ee;
+$error-color: #f72585;
+$text-color: #2b2d42;
+$light-gray: #f8f9fa;
+$white: #ffffff;
+$shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+/* Mixin pour les transitions */
+@mixin transition($property) {
+  transition: $property 0.3s ease-in-out;
+}
+
+.login-container {
+  max-width: 400px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: $white;
+  border-radius: 10px;
+  box-shadow: $shadow;
+  @include transition(all);
+
+  &:hover {
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  h2 {
+    color: $primary-color;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+
+    div {
+      position: relative;
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: $text-color;
+        font-weight: 500;
+      }
+
+      input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 0.8rem;
+        border: 2px solid #e9ecef;
+        border-radius: 6px;
+        font-size: 1rem;
+        @include transition(all);
+
+        &:focus {
+          border-color: $primary-color;
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        &.ng-invalid.ng-touched {
+          border-color: $error-color;
+        }
+      }
+
+      div[role="alert"] {
+        color: $error-color;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        animation: fadeIn 0.3s ease-in-out;
+      }
+    }
+
+    .error {
+      color: $error-color;
+      background: rgba(247, 37, 133, 0.1);
+      padding: 0.8rem;
+      border-radius: 6px;
+      text-align: center;
+      animation: shake 0.5s ease-in-out;
+    }
+
+    
+    button {
+      background: $primary-color;
+      color: $white;
+      border: none;
+      padding: 1rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      @include transition(all);
+
+      &:hover {
+        background: darken($primary-color, 10%);
+        transform: translateY(-2px);
+      }
+
+      &:disabled {
+        background: #adb5bd;
+        cursor: not-allowed;
+        transform: none;
+      }
+    }
+  }
+
+  .register-link {
+    text-align: center;
+    margin-top: 1.5rem;
+
+    a {
+      color: $primary-color;
+      text-decoration: none;
+      font-weight: 500;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .login-container {
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+}

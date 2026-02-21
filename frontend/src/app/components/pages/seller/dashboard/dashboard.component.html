@@ -1,0 +1,72 @@
+<app-header></app-header>
+
+<div class="dashboard-container">
+  <app-loading *ngIf="isLoading" [loadScript]="false"></app-loading>
+  <div class="dashboard-wrapper" *ngIf="!isLoading">
+
+    <!-- En-tête avec actions -->
+    <div class="dashboard-header">
+      <div class="header-content">
+        <h1>Tableau de bord</h1>
+        <p class="subtitle">Vue d'ensemble de votre inventaire</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-primary" (click)="navigateToCreateProduct()">
+          <span class="icon">➕</span>
+          <span>Créer un produit</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Grille de statistiques -->
+    <div class="stats-grid">
+      <div class="stat-card" (click)="showListsProducts()">
+
+        <div class="stat-header">
+          <span>(click here...)</span>
+          <h3>Total Products</h3>
+          <div class="stat-icon">📦</div>
+        </div>
+
+        <div class="stat-body">
+          <p class="value">{{totalProducts}}</p>
+        </div>
+      </div>
+      <div class="stat-card">
+
+        <div class="stat-header">
+          <h3>Total Images</h3>
+          <div class="stat-icon">🖼️</div>
+        </div>
+
+        <div class="stat-body">
+          <p class="value">{{totalImages}}</p>
+        </div>
+      </div>
+      <div class="stat-card">
+
+        <div class="stat-header">
+          <h3>Products In Stock</h3>
+          <div class="stat-icon">✅</div>
+        </div>
+
+        <div class="stat-body">
+          <p class="value">{{productsInStock}}</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+
+        <div class="stat-header">
+          <h3>Products Out of Stock</h3>
+          <div class="stat-icon">❌</div>
+        </div>
+
+        <div class="stat-body">
+          <p class="value">{{productsOutOfStock}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

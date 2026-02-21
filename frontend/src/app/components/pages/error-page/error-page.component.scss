@@ -1,0 +1,21 @@
+.error-container {
+  text-align: center;
+  padding: 5rem 2rem;
+
+  .error-code {
+    font-size: 6rem;
+    color: #f72585;
+    margin: 0;
+    line-height: 1;
+  }
+
+  .home-btn {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    background: #4361ee;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    margin-top: 2rem;
+  }
+}

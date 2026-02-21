@@ -1,0 +1,50 @@
+.alert-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  z-index: 1050;
+}
+
+.alert {
+  padding: 1rem 1.5rem;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 250px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  animation: fadeIn 0.3s ease-out;
+
+  &.success {
+    background: #28a745;
+  }
+  &.warning {
+    background: #ffc107;
+    color: #212529;
+  }
+  &.error {
+    background: #dc3545;
+  }
+  &.info {
+    background: #17a2b8;
+  }
+
+  .close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-left: 1rem;
+    color: inherit;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}

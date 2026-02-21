@@ -1,0 +1,172 @@
+<app-header></app-header>
+
+<div class="product-form-wrapper">
+  <div class="product-form-container">
+
+    <!-- En-tête du formulaire -->
+    <div class="form-header">
+      <div class="header-content">
+        <h1>
+          <span class="icon">✨</span>
+          Modifier le produit
+        </h1>
+        <!-- <p>Complétez les informations ci-dessous pour ajouter un produit à votre catalogue</p> -->
+      </div>
+    </div>
+
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+      <div class="form-body">
+
+        <!-- Section 1: Informations de base -->
+        <div class="form-section">
+          <h2>
+            <span class="section-icon">📝</span>
+            Informations de base
+          </h2>
+
+          <div class="form-group" [class.success]="productForm.get('name')?.valid && productForm.get('name')?.touched">
+            <label for="name">
+              Nom du produit
+              <span class="required">*</span>
+              <span class="label-info">(Min. 3 caractères)</span>
+            </label>
+            <input type="text" id="name" formControlName="name" placeholder="Ex: Chaise design scandinave"
+              [class.error-input]="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+            <div class="error-message" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+              <span class="error-icon">⚠️</span>
+              Le nom du produit est requis (min. 3 caractères)
+            </div>
+            <div class="success-message" *ngIf="productForm.get('name')?.valid && productForm.get('name')?.touched">
+              <span>✓</span>
+              Nom valide
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">
+              Description
+              <span class="required">*</span>
+              <span class="label-info">(Min. 10 caractères)</span>
+            </label>
+            <textarea id="description" formControlName="description" rows="5"
+              placeholder="Décrivez votre produit en détail..."
+              [class.error-input]="productForm.get('description')?.invalid && productForm.get('description')?.touched"
+              maxlength="500"></textarea>
+            <div class="error-message"
+              *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched">
+              <span class="error-icon">⚠️</span>
+              La description est requise (min. 10 caractères)
+            </div>
+            <div class="char-counter" [class.near-limit]="getCharCount('description') > 400"
+              [class.at-limit]="getCharCount('description') >= 500">
+              {{ getCharCount('description') }} / 500 caractères
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Prix et stock -->
+        <div class="form-section">
+          <h2>
+            <span class="section-icon">💰</span>
+            Prix et disponibilité
+          </h2>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="price">
+                Prix
+                <span class="required">*</span>
+                <span class="label-info">(TTC)</span>
+              </label>
+              <input type="number" id="price" formControlName="price" step="0.01" min="0.00" placeholder="0.00"
+                [class.error-input]="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+              <div class="error-message" *ngIf="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+                <span class="error-icon">⚠️</span>
+                Le prix doit être supérieur à 0
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="quantity">
+                Quantité en stock
+                <span class="required">*</span>
+              </label>
+              <input type="number" id="quantity" min="0" formControlName="quantity" placeholder="0"
+                [class.error-input]="productForm.get('quantity')?.invalid && productForm.get('quantity')?.touched">
+              <div class="error-message"
+                *ngIf="productForm.get('quantity')?.invalid && productForm.get('quantity')?.touched">
+                <span class="error-icon">⚠️</span>
+                La quantité doit être >= 0
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Images -->
+        <div class="form-section">
+          <h2>
+            <span class="section-icon">📸</span>
+            Images du produit
+            <span class="label-info">({{ imagePreviews.length }} / {{MAX_IMAGES}} max)</span>
+          </h2>
+
+          <div class="image-upload-container">
+            <div class="upload-dropzone" [class.drag-over]="isDragOver" (click)="fileInput.click()"
+              (drop)="onFileDrop($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)">
+              <span class="upload-icon">☁️</span>
+              <p>Glissez-déposez vos images ici</p>
+              <span class="upload-hint">ou cliquez pour parcourir</span>
+              <button type="button" class="browse-btn">
+                📁 Sélectionner des fichiers
+              </button>
+              <input #fileInput type="file" multiple accept="image/*" (change)="onFileSelected($event)"
+                style="display: none;">
+              <p class="supported-formats">Formats supportés: JPG, PNG, WebP (Max 5 MB par image)</p>
+            </div>
+
+            <div class="image-preview-grid" *ngIf="imagePreviews.length > 0">
+              <div class="image-preview-item" *ngFor="let img of imagePreviews; let i = index"
+                [style.animation-delay]="i * 0.05 + 's'">
+                <img [src]="img.url" [alt]="'Preview ' + (i + 1)">
+                <div class="image-overlay"></div>
+                <span class="image-number">#{{ i + 1 }}</span>
+                <button type="button" (click)="removeImage(i)" class="delete-image-btn"
+                  [attr.aria-label]="'Supprimer l\'image ' + (i + 1)">
+                  ✕
+                </button>
+                <span class="main-badge" *ngIf="i === 0">
+                  ⭐ Image principale
+                </span>
+              </div>
+            </div>
+
+            <p class="no-images" *ngIf="imagePreviews.length === 0">
+              Aucune image ajoutée. Ajoutez au moins une image pour votre produit.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Actions du formulaire -->
+      <div class="form-actions">
+        <div class="actions-left">
+          <button type="button" routerLink="/seller/products" class="cancel-btn">
+            <span class="btn-icon">←</span>
+            <span>Annuler</span>
+          </button>
+        </div>
+
+        <div class="actions-right">
+          <button type="submit" [disabled]="productForm.invalid || isSubmitting || imagePreviews.length === 0"
+            class="submit-btn">
+            <div class="spinner" *ngIf="isSubmitting"></div>
+            <span class="btn-icon" *ngIf="!isSubmitting">✓</span>
+            <span *ngIf="!isSubmitting">Modifier le produit</span>
+            <span *ngIf="isSubmitting">Modification en cours...</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

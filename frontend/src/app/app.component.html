@@ -1,0 +1,8 @@
+<app-alerte></app-alerte>
+<ng-container *ngIf="isInitialized; else appContent">
+    <router-outlet></router-outlet>
+</ng-container>
+
+<ng-template #appContent>
+    <app-loading [loadScript]="load"></app-loading>
+</ng-template>

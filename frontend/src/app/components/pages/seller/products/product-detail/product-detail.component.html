@@ -1,0 +1,84 @@
+<app-header></app-header>
+
+<div class="product-detail-wrapper">
+  <!-- État de chargement -->
+  <app-loading *ngIf="isLoading" [loadScript]="false"></app-loading>
+  <div class="product-detail-container">
+    <!-- Contenu principal -->
+    <div *ngIf="!isLoading && product">
+      <!-- Section produit principale -->
+      <div class="product-main-content">
+        <!-- Galerie d'images -->
+        <div class="product-gallery">
+          <div class="main-image">
+            <img [src]="currentImageUrl" [alt]="product.name">
+            <div class="image-badge" *ngIf="product.imageUrls && product.imageUrls.length > 0">
+              {{ currentImageIndex + 1 }} / {{ product.imageUrls.length }}
+            </div>
+          </div>
+
+          <!-- Miniatures -->
+          <div class="thumbnail-gallery" *ngIf="product.imageUrls && product.imageUrls.length > 1">
+            <div *ngFor="let image of product.imageUrls; let i = index" class="thumbnail"
+              [class.active]="i === currentImageIndex" (click)="selectImage(i)">
+              <img [src]="image" [alt]="'Image ' + (i + 1)">
+            </div>
+          </div>
+
+          <!-- Pas d'images -->
+          <div class="no-images" *ngIf="!product.imageUrls || product.imageUrls.length === 0">
+            <div class="icon">🖼️</div>
+            <p>Aucune image disponible</p>
+          </div>
+        </div>
+
+        <!-- Informations du produit -->
+        <div class="product-info">
+          <!-- En-tête -->
+          <div class="product-header">
+            <div class="name-prix">
+              <div class="h1">{{ product.name }}</div>
+              <!-- Prix -->
+              <div class="price-section">
+                <div class="price">{{ product.price | currency:'Fcfa'}}</div>
+                <div class="price-label">Prix TTC, frais de livraison non inclus</div>
+              </div>
+            </div>
+            <div class="meta-item" *ngIf="product.createdAt">
+              <span class="icon">📅</span>
+              <span>Ajouté le {{ product.createdAt | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+
+          <!-- Stock -->
+          <div class="stock-section">
+            <div class="stock-header">
+              <span class="stock-badge" [class.in-stock]="getStockStatus() === 'in-stock'"
+                [class.low-stock]="getStockStatus() === 'low-stock'"
+                [class.out-of-stock]="getStockStatus() === 'out-of-stock'">
+                {{ product.stockStatus }}
+              </span>
+            </div>
+            <div class="stock-info">
+              <p *ngIf="getStockStatus() === 'in-stock'">
+                ✓ Produit disponible et prêt à être expédié
+              </p>
+              <p *ngIf="getStockStatus() === 'low-stock'">
+                ⚠️ Stock limité, commandez rapidement !
+              </p>
+              <p *ngIf="getStockStatus() === 'out-of-stock'">
+                ❌ Produit actuellement indisponible
+              </p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="description-section">
+            <h3>Description</h3>
+            <p>{{ product.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

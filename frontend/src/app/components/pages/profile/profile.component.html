@@ -1,0 +1,107 @@
+<app-header></app-header>
+<div class="loading"  *ngIf="isLoading" >
+  <app-loading [loadScript]="false"></app-loading>
+</div>
+<section class="profile-container" *ngIf="!isLoading">
+  <div class="profile-header">
+    <h1>Profil utilisateur</h1>
+    <p>Voir et modifier vos informations personnelles</p>
+  </div>
+
+  <div class="profile-content">
+    <div class="avatar-section">
+      <div class="avatar-container" *ngIf="user && user.role === UserRole.SELLER">
+        <img [src]="avatarPreview || user.avatar || 'assets/images/choco.jpg'" alt="Photo de profil" class="avatar">
+        <button type="button" class="change-avatar-btn" (click)="triggerFileInput()">
+          <fa-icon [icon]="faCamera"></fa-icon>Changer
+        </button>
+        <input #avatarInput type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+          (change)="onAvatarChange($event)" style="display: none;">
+        <!-- Afficher le nom du fichier sélectionné -->
+        <div *ngIf="selectedAvatarFile" class="avatar-file-info">
+          <span class="file-name">{{ selectedAvatarFile.name }}</span>
+          <span class="file-size">({{ (selectedAvatarFile.size / 1024).toFixed(0) }} KB)</span>
+          <button type="button" class="remove-file-btn" (click)="removeAvatarPreview()">
+            <fa-icon [icon]="faTimes"></fa-icon>
+          </button>
+        </div>
+
+        <!-- Message d'erreur -->
+        <div *ngIf="avatarError" class="error-message avatar-error">
+          {{ avatarError }}
+        </div>
+
+        <small class="avatar-hint">Max 2MB - JPEG, PNG, GIF, WEBP</small>
+      </div>
+    </div>
+
+    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="profile-form">
+      <div class="form-group">
+        <label for="name">Nom complet</label>
+        <input type="text" id="name" formControlName="name">
+        <div class="error-message" *ngIf="profileForm.get('name')?.invalid && profileForm.get('name')?.touched">
+          Le nom est requis
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" formControlName="email">
+        <div class="error-message" *ngIf="profileForm.get('email')?.invalid && profileForm.get('email')?.touched">
+          L'email est requis
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="role">Rôle</label>
+        <select id="role" formControlName="role">
+          <option *ngFor="let role of roles" [value]="role.value">{{ role.label }}</option>
+        </select>
+        <div class="error-message" *ngIf="profileForm.get('role')?.invalid && profileForm.get('role')?.touched">
+          Le rôle est requis
+        </div>
+      </div>
+
+      <button type="button" class="toggle-password-btn" (click)="togglePasswordFields()">
+        {{ showPasswordFields ? 'Annuler changement mot de passe' : 'Changer le mot de passe' }}
+      </button>
+      <div *ngIf="showPasswordFields">
+        <div class="form-group">
+          <label for="currentPassword">Mot de passe actuel</label>
+          <div class="password-input">
+            <input [type]="showCurrentPassword ? 'text' : 'password'" id="currentPassword"
+              formControlName="currentPassword">
+            <button type="button" class="toggle-visibility" (click)="showCurrentPassword = !showCurrentPassword">
+              <fa-icon [icon]="showCurrentPassword ? faEye : faEyeSlash"></fa-icon>
+            </button>
+          </div>
+          <div class="error-message"
+            *ngIf="profileForm.get('currentPassword')?.invalid && profileForm.get('currentPassword')?.touched">
+            Le mot de passe actuel est requis
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newPassword">Nouveau mot de passe</label>
+          <div class="password-input">
+            <input [type]="showNewPassword ? 'text' : 'password'" id="newPassword" formControlName="newPassword">
+            <button type="button" class="toggle-visibility" (click)="showNewPassword = !showNewPassword">
+              <fa-icon [icon]="showNewPassword ? faEye : faEyeSlash"></fa-icon>
+            </button>
+          </div>
+          <div class="error-message"
+            *ngIf="profileForm.get('newPassword')?.invalid && profileForm.get('newPassword')?.touched">
+            Le nouveau mot de passe est requis (min 6 caractères)
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="resetForm()">Annuler</button>
+        <button type="submit" class="save-btn"
+          [disabled]="(profileForm.invalid || (!profileForm.dirty && !selectedAvatarFile))">
+          Enregistrer les modifications
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

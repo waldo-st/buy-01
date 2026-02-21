@@ -1,0 +1,24 @@
+<header>
+  <nav class="navbar">
+    <a routerLink="/" class="logo" >
+      <svg></svg>
+      BuyApp
+    </a>
+
+    <div class="nav-links">
+      <a routerLink="/products" routerLinkActive="active">Boutique</a>
+      <a *ngIf="userRole() === 'SELLER'" routerLink="/seller/dashboard" routerLinkActive="active">Tableau de bord</a>
+
+      <div class="user-profile" *ngIf="isConnected()">
+        <div *ngIf="userRole() === 'SELLER'" class="avatar">
+          <img [src]="avatar || 'assets/images/choco.jpg'" alt="Photo de profil" class="avatar">
+        </div>
+        <a routerLink="/profile" routerLinkActive="active">Mon compte</a>
+        <button class="logout-btn" (click)="logout()">Déconnexion</button>
+      </div>
+
+      <a *ngIf="!isConnected()" routerLink="/login" routerLinkActive="active">Connexion</a>
+      <a *ngIf="!isConnected()" routerLink="/register" routerLinkActive="active">Inscription</a>
+    </div>
+  </nav>
+</header>

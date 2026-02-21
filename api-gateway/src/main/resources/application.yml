@@ -1,0 +1,116 @@
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    key-store: classpath:ssl/localhost.p12
+    # key-store-password: admin
+    key-store-password: breukh
+    key-store-type: PKCS12
+    key-alias: api-gateway
+    # Forcer HTTPS uniquement
+    protocol: TLS
+    enabled-protocols: TLSv1.2,TLSv1.3
+
+  # Optionnel : Rediriger HTTP vers HTTPS
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # CONFIGURATION MULTIPART
+      httpclient:
+        # Support pour les gros uploads
+        max-header-size: 32KB
+        max-initial-line-length: 8KB
+        compression: true
+        response-timeout: 30s
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "http://localhost:4200"   # Angular
+            allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+            allowed-headers: "Origin,Content-Type,Accept,Authorization"
+            allow-credentials: true
+            max-age: 3600
+
+      routes:
+        # Route pour User Service
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - StripPrefix=1
+
+        # Route pour Product Service
+        - id: product-service
+          uri: lb://product-service
+          predicates:
+            - Path=/api/products/**
+          filters:
+            - StripPrefix=1
+
+        # Route pour Media Service
+        - id: media-service
+          uri: lb://media-service
+          predicates:
+            - Path=/api/media/**
+          filters:
+            - StripPrefix=1
+
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+      # FILTRES GLOBAUX
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+
+  # CONFIGURATION MULTIPART POUR GATEWAY
+  servlet:
+    multipart:
+      enabled: false
+  webflux:
+    multipart:
+      max-in-memory-size: 10MB    # Taille max en mémoire
+      max-disk-usage-per-part: 10MB
+      max-parts: 10
+  # CONFIGURATION CODEC POUR BUFFERS PLUS GROS
+  codec:
+    max-in-memory-size: 10MB
+
+# Configuration JWT
+jwt:
+  secret: mySecretKeyForJWTTokenGenerationThatShouldBeVeryLongAndSecure123456789
+
+# Configuration Gateway Security
+gateway:
+  security:
+    secret: ${GATEWAY_SECRET:myBuy01GatewaySecret123}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    # Configurer l'instance pour HTTPS
+    secure-port-enabled: true
+    secure-port: 8443
+    non-secure-port-enabled: false
+    status-page-url: https://localhost:8443/actuator/info
+    health-check-url: https://localhost:8443/actuator/health
+    home-page-url: https://localhost:8443/
+
+# Logs pour debug
+logging:
+  level:
+    com.ecommerce.apigateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web.reactive.function.server: DEBUG
+    org.springframework.http.codec: DEBUG
+    reactor.netty.http: DEBUG
